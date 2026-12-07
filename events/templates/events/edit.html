@@ -1,0 +1,13 @@
+{% extends 'events/base.html' %}
+{% block content %}
+<main class="container py-4" style="max-width: 850px;">
+    <h1 class="h3">Edit comment</h1>
+    <p>{{ comment.event_name }}</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a href="{% url 'comments' comment.event_id %}?name={{ comment.event_name|urlencode }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</main>
+{% endblock %}

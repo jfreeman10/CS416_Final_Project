@@ -1,0 +1,29 @@
+{% extends 'events/base.html' %}
+{% block content %}
+<main class="container py-4" style="max-width: 850px;">
+    <a href="{% url 'index' %}" class="btn btn-outline-secondary mb-3">Back to search</a>
+    <h1 class="h3">{{ event_name }}</h1>
+    <h2 class="h5 mt-4">Event comments</h2>
+    {% if event_name %}
+    <form method="post" class="card card-body mb-4">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Post comment</button>
+    </form>
+    {% endif %}
+    {% for comment in comments %}
+    <article class="card mb-3">
+        <div class="card-body">
+            <p>{{ comment.text|linebreaksbr }}</p>
+            <p class="small text-body-secondary">{{ comment.created_at|date:'M j, Y g:i A' }}</p>
+            {% if owner_session and comment.owner_session == owner_session %}
+            <a href="{% url 'edit_comment' comment.pk %}" class="btn btn-outline-primary btn-sm">Edit</a>
+            <a href="{% url 'delete_comment' comment.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+            {% endif %}
+        </div>
+    </article>
+    {% empty %}
+    <p>No comments yet.</p>
+    {% endfor %}
+</main>
+{% endblock %}

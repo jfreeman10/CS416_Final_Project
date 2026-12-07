@@ -1,0 +1,77 @@
+{% extends 'events/base.html' %}
+{% block content %}
+    <header class="container-fluid bg-dark text-white text-center py-5">
+        <h1 class="display-4">Ticketmaster</h1>
+        <h2 class="fs-3 fw-bold mb-5">Quickly find tickets around you</h2>
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <form id="search-form" method="get" action="{% url 'index' %}" class="input-group mb-3">
+                    <input id="classification" name="classification" value="{{ classification }}" class="form-control" list="categories" placeholder="Type to search by genre" aria-label="Genre">
+                    <datalist id="categories">
+                        <option value="Music">
+                        <option value="Sports">
+                        <option value="Theater">
+                        <option value="Family">
+                        <option value="Arts &amp; Theater">
+                        <option value="Concerts">
+                        <option value="Comedy">
+                        <option value="Dance">
+                    </datalist>
+                    <input id="city" name="city" value="{{ city }}" class="form-control" placeholder="Enter a city e.g., Hartford" aria-label="City">
+                    <button class="btn btn-primary" type="submit">SEARCH</button>
+                </form>
+                {% if error %}
+                <div class="alert alert-danger text-start" role="alert">{{ error }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="container-fluid py-3">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-7 bg-body shadow-sm p-4">
+                <div id="results">
+                    {% if searched and not error %}
+                        {% if events %}
+                            <h4 class="mb-3">{{ events|length }} events found</h4>
+                            {% for event in events %}
+                            <div class="card shadow-sm mb-3">
+                                <div class="row g-0 align-items-center">
+                                    <div class="col-md-4">
+                                        {% if event.image %}
+                                        <img src="{{ event.image }}" class="img-fluid rounded-start w-100 event-image" alt="Event image">
+                                    {% endif %}
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="card-body">
+                                            <h5 class="card-title">{{ event.name }}</h5>
+                                            <p class="mb-1"><i class="bi bi-geo-alt-fill"></i> {{ event.venue }}</p>
+                                            <p class="small text-muted mb-0">{{ event.address }}</p>
+                                            <p class="small text-muted mb-0">{{ event.city }}, {{ event.state }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 text-center text-md-end p-3">
+                                        <div class="text-primary-emphasis fw-bold">{{ event.date }}</div>
+                                        <div class="text-primary-emphasis mb-2">{{ event.time }}</div>
+                                        {% if event.url %}
+                                        <a href="{{ event.url }}" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener noreferrer">
+                                            <i class="bi bi-ticket-perforated"></i> Find tickets
+                                        </a>
+                                        {% endif %}
+                                        {% if event.id %}
+                                        <a href="{% url 'comments' event.id %}?name={{ event.name|urlencode }}" class="btn btn-outline-secondary btn-sm mt-2">Comments</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="mb-0">Sorry... No results were found for the entered search term and city.</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+{% endblock %}
